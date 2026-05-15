@@ -1,0 +1,230 @@
+### DocEngine-X API Examples
+### Use with REST Client extension in VS Code or similar tools
+
+@baseUrl = http://localhost:3001/api
+@documentId = 550e8400-e29b-41d4-a716-446655440000
+
+### Health Check
+GET http://localhost:3001/health
+
+###
+### DOCUMENT GENERATION
+###
+
+### Generate Invoice Document
+POST {{baseUrl}}/documents/generate
+Content-Type: application/json
+
+{
+  "templateType": "invoice",
+  "fileName": "INV-2026-001.pdf",
+  "documentData": {
+    "invoiceNumber": "INV-2026-001",
+    "customerName": "Acme Corporation",
+    "customerEmail": "billing@acme.com",
+    "customerPhone": "+1 (555) 123-4567",
+    "customerAddress": "123 Business Avenue, New York, NY 10001",
+    "items": [
+      {
+        "description": "Web Development Services",
+        "details": "Full-stack web application development",
+        "quantity": 40,
+        "unitPrice": 150,
+        "total": 6000
+      },
+      {
+        "description": "UI/UX Design",
+        "details": "User interface and experience design",
+        "quantity": 20,
+        "unitPrice": 125,
+        "total": 2500
+      },
+      {
+        "description": "Project Management",
+        "details": "Agile project management and coordination",
+        "quantity": 10,
+        "unitPrice": 100,
+        "total": 1000
+      }
+    ],
+    "subtotal": 9500,
+    "taxRate": 10,
+    "tax": 950,
+    "discount": 500,
+    "total": 9950,
+    "createdAt": "2026-04-19T10:00:00Z",
+    "dueDate": "2026-05-19T10:00:00Z",
+    "notes": "Thank you for your business. Payment due within 30 days of invoice date."
+  }
+}
+
+### Generate Report Document
+POST {{baseUrl}}/documents/generate
+Content-Type: application/json
+
+{
+  "templateType": "report",
+  "fileName": "Q1-2026-Report.pdf",
+  "documentData": {
+    "title": "Quarterly Business Report",
+    "period": "Q1 2026",
+    "preparedBy": "Finance Department",
+    "preparedDate": "2026-04-19T10:00:00Z",
+    "sections": [
+      {
+        "heading": "Executive Summary",
+        "content": "This quarter showed strong growth across all departments..."
+      }
+    ]
+  }
+}
+
+### Generate Certificate Document
+POST {{baseUrl}}/documents/generate
+Content-Type: application/json
+
+{
+  "templateType": "certificate",
+  "fileName": "Certificate-John-Doe.pdf",
+  "documentData": {
+    "recipientName": "John Doe",
+    "courseTitle": "Advanced Software Development",
+    "completionDate": "2026-04-19T10:00:00Z",
+    "issuerName": "Universidad Galileo",
+    "certificateNumber": "CERT-2026-001"
+  }
+}
+
+###
+### DOCUMENT RETRIEVAL
+###
+
+### Get Document by ID
+GET {{baseUrl}}/documents/{{documentId}}
+
+###
+
+### List All Documents
+GET {{baseUrl}}/documents
+
+###
+
+### List Documents with Filters
+GET {{baseUrl}}/documents?status=completed&templateType=invoice&limit=10&offset=0
+
+###
+
+### List Only Completed Documents
+GET {{baseUrl}}/documents?status=completed
+
+###
+
+### List Only Failed Documents (for Audit)
+GET {{baseUrl}}/documents/status/failed
+
+###
+
+### Get Failed Documents
+GET {{baseUrl}}/documents/status/failed
+
+###
+### JOB MANAGEMENT
+###
+
+### Get Queue Statistics
+GET {{baseUrl}}/documents/queue/stats
+
+###
+
+### Get Job Status
+GET {{baseUrl}}/documents/job/{{documentId}}/status
+
+###
+
+### Download Document
+GET {{baseUrl}}/documents/{{documentId}}/download
+
+###
+### EXAMPLES OF DIFFERENT STATUS RESPONSES
+###
+
+### Check Queued Document
+# This will show status: "queued"
+GET {{baseUrl}}/documents/{{documentId}}
+
+###
+
+### Check Processing Document
+# This will show status: "processing"
+GET {{baseUrl}}/documents/{{documentId}}
+
+###
+
+### Check Completed Document
+# This will show status: "completed" with file_url
+GET {{baseUrl}}/documents/{{documentId}}
+
+###
+
+### Check Failed Document
+# This will show status: "failed" with error_reason
+GET {{baseUrl}}/documents/{{documentId}}
+
+###
+### PAGINATION EXAMPLES
+###
+
+### Get First 10 Documents
+GET {{baseUrl}}/documents?limit=10&offset=0
+
+###
+
+### Get Documents 11-20
+GET {{baseUrl}}/documents?limit=10&offset=10
+
+###
+
+### Get Documents 21-30
+GET {{baseUrl}}/documents?limit=10&offset=20
+
+###
+### FILTERING EXAMPLES
+###
+
+### Get Completed Invoices
+GET {{baseUrl}}/documents?status=completed&templateType=invoice
+
+###
+
+### Get All Failed Documents
+GET {{baseUrl}}/documents?status=failed
+
+###
+
+### Get Queued Reports
+GET {{baseUrl}}/documents?status=queued&templateType=report
+
+###
+
+### Get Processing Certificates
+GET {{baseUrl}}/documents?status=processing&templateType=certificate
+
+###
+### NOTES FOR TESTING
+###
+
+# 1. After generating a document, copy the returned ID
+# 2. Use that ID to check status with GET /documents/{id}
+# 3. Watch the status change from: queued → processing → completed
+# 4. Once completed, the file_url will contain the S3 link
+# 5. Check queue stats to see processing speed
+
+# Example Flow:
+# 1. POST /documents/generate → Get document ID
+# 2. GET /documents/{id} → Check status (should be "queued")
+# 3. Wait 2-5 seconds
+# 4. GET /documents/{id} → Check status (might be "processing")
+# 5. Wait another 5-10 seconds
+# 6. GET /documents/{id} → Check status (should be "completed" with file_url)
+
+###
